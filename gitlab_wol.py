@@ -250,6 +250,7 @@ tags = gpu,cuda
 
             # Skip if we already sent WOL for this job
             if job_id in self.woken_jobs:
+                logger.debug(f"Skipping job {job_id} - already sent WOL")
                 continue
 
             runner_name = self.find_runner_for_job(job)
@@ -266,9 +267,15 @@ tags = gpu,cuda
                 woken_count += 1
 
         # Cleanup: remove old job IDs to prevent memory growth
-        # Keep only jobs from the last few cycles
+        # Keep only jobs that are still pending
         current_job_ids = {job.get("id") for job in jobs}
+        old_count = len(self.woken_jobs)
         self.woken_jobs = self.woken_jobs.intersection(current_job_ids)
+        new_count = len(self.woken_jobs)
+        if old_count != new_count:
+            logger.debug(
+                f"Cleaned {old_count - new_count} completed jobs, tracking {new_count} pending jobs"
+            )
 
         return woken_count
 

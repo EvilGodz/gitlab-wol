@@ -1,0 +1,8 @@
+[gitlab]
+url = https://gitlab.example.com
+token = glpat-xxxxxxxxxxxxxxxxxxxx
+poll_interval = 30
+
+[runner:my-runner]
+mac = 00:11:22:33:44:55
+tags = docker,linux

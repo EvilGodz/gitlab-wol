@@ -202,27 +202,43 @@ class IdleSleepMonitor:
     def has_active_gitlab_runner_jobs(self) -> bool:
         """Check if gitlab-runner is currently executing a job."""
         try:
-            # Check if gitlab-runner process has active builds
             result = subprocess.run(
                 ["pgrep", "-f", "gitlab-runner"],
                 capture_output=True,
                 text=True,
                 timeout=5,
             )
-            if result.returncode == 0:
-                # gitlab-runner is running, check if it has active jobs
-                # by looking for build processes or checking runner status
-                result2 = subprocess.run(
-                    ["gitlab-runner", "status"],
+            if result.returncode != 0:
+                return False
+
+            runner_pids = [pid.strip() for pid in result.stdout.splitlines() if pid.strip()]
+            if not runner_pids:
+                return False
+
+            for pid in runner_pids:
+                child_proc = subprocess.run(
+                    ["ps", "--ppid", pid, "-o", "pid=,comm=,args="],
                     capture_output=True,
                     text=True,
-                    timeout=10,
+                    timeout=5,
                 )
-                # If runner has concurrent jobs, output will indicate
-                if "running" in result2.stdout.lower():
+                if child_proc.returncode != 0:
+                    continue
+
+                for line in child_proc.stdout.strip().splitlines():
+                    line = line.strip()
+                    if not line:
+                        continue
+                    parts = line.split(None, 2)
+                    if len(parts) < 2:
+                        continue
+                    args = parts[2] if len(parts) >= 3 else parts[1]
+                    if "gitlab-runner" in args:
+                        continue
+                    logger.debug(f"Active GitLab job detected (PID {parts[0]}): {args}")
                     return True
-        except (subprocess.TimeoutExpired, FileNotFoundError):
-            pass
+        except (subprocess.TimeoutExpired, FileNotFoundError, ValueError):
+            logger.debug("Failed to inspect gitlab-runner processes", exc_info=True)
         return False
 
     def get_system_idle_time(self) -> int:

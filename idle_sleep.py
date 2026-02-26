@@ -5,7 +5,6 @@ Idle Sleep Monitor
 
 Monitors system idle time and puts the PC to sleep if idle for a specified duration.
 Skips sleep if there are active SSH sessions.
-test push
 """
 
 import argparse

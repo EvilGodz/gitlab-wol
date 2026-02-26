@@ -5,6 +5,7 @@ Idle Sleep Monitor
 
 Monitors system idle time and puts the PC to sleep if idle for a specified duration.
 Skips sleep if there are active SSH sessions.
+test push
 """
 
 import argparse
@@ -211,7 +212,9 @@ class IdleSleepMonitor:
             if result.returncode != 0:
                 return False
 
-            runner_pids = [pid.strip() for pid in result.stdout.splitlines() if pid.strip()]
+            runner_pids = [
+                pid.strip() for pid in result.stdout.splitlines() if pid.strip()
+            ]
             if not runner_pids:
                 return False
 

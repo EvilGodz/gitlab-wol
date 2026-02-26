@@ -43,3 +43,4 @@ venv/
 
 # generated config
 wol_config.ini
+gitlab_wol_config.ini

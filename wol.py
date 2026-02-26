@@ -243,3 +243,4 @@ class WakeOnLan(object):
 if __name__ == '__main__':
     WakeOnLan()(*sys.argv)
 
+

@@ -96,12 +96,12 @@ class WakeOnLan(object):
             # it's prob better to maintain b/c and avoid breaking
             # any existing wrappers
             return False
-        
+
         if 'mac' not in config[host]:
             raise ValueError("MAC address not specified in config")
 
         mac_address = config[host]['mac']
-        
+
         # Check mac address format
         found = re.fullmatch(
             '^([A-F0-9]{2}(([:][A-F0-9]{2}){5}|([-][A-F0-9]{2}){5})|([s][A-F0-9]{2}){5})|([a-f0-9]{2}(([:][a-f0-9]{2}){'
@@ -198,13 +198,13 @@ class WakeOnLan(object):
         )
 
     def __call__(self, *sys_args: str, load_config_from_file=True) -> None:
-        
+
         # Allow the environment to override config dir location
         env_config_dir = os.getenv("WOL_CONFIG_DIR", False)
         if env_config_dir:
             # Convert to an absolute path
             self.__conf_dir = Path(env_config_dir).expanduser().absolute()
-        
+
         config = self.load_config() if load_config_from_file else self.config
 
         if "-h" in sys_args or "--help" in sys_args:
@@ -242,3 +242,4 @@ class WakeOnLan(object):
 
 if __name__ == '__main__':
     WakeOnLan()(*sys.argv)
+
